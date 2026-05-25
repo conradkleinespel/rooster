@@ -1,8 +1,8 @@
 use crate::clip::{copy_to_clipboard, paste_keys};
-use crate::generate::{check_password_len, PasswordSpec};
-use crate::password;
+use crate::generate::{PasswordSpec, check_password_len};
 use crate::io::CliInputOutput;
 use crate::io::OutputType;
+use crate::password;
 
 use std::ops::Deref;
 

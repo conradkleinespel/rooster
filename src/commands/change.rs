@@ -1,9 +1,9 @@
 use crate::clip;
 use crate::ffi;
-use crate::list;
-use crate::password;
 use crate::io::CliInputOutput;
 use crate::io::OutputType;
+use crate::list;
+use crate::password;
 
 pub fn callback_exec(
     matches: &clap::ArgMatches,

@@ -10,7 +10,7 @@
 // https://crates.io/crates/quale
 // It has been modified here to support Windows.
 
-use std::{env, ffi, path, fs};
+use std::{env, ffi, fs, path};
 
 pub fn which<S: AsRef<ffi::OsStr>>(name: S) -> Option<path::PathBuf> {
     let name: &ffi::OsStr = name.as_ref();
@@ -39,14 +39,19 @@ pub fn which<S: AsRef<ffi::OsStr>>(name: S) -> Option<path::PathBuf> {
 #[cfg(windows)]
 mod windows {
     use std::fs;
-    use std::ptr::null_mut;
-    use windows::core::PCWSTR;
-    use windows::Win32::System::WindowsProgramming::{SCS_32BIT_BINARY, SCS_64BIT_BINARY, SCS_DOS_BINARY, SCS_OS216_BINARY, SCS_PIF_BINARY, SCS_POSIX_BINARY, SCS_WOW_BINARY};
-    use windows::Win32::Storage::FileSystem::GetBinaryTypeW;
     use std::os::windows::ffi::OsStrExt;
+    use std::ptr::null_mut;
+    use windows::Win32::Storage::FileSystem::GetBinaryTypeW;
+    use windows::Win32::System::WindowsProgramming::{
+        SCS_32BIT_BINARY, SCS_64BIT_BINARY, SCS_DOS_BINARY, SCS_OS216_BINARY, SCS_PIF_BINARY,
+        SCS_POSIX_BINARY, SCS_WOW_BINARY,
+    };
+    use windows::core::PCWSTR;
 
     pub fn is_executable(file: &fs::DirEntry) -> bool {
-        let windows_str = file.path().as_os_str()
+        let windows_str = file
+            .path()
+            .as_os_str()
             .encode_wide()
             .chain(std::iter::once(0))
             .collect::<Vec<u16>>();
@@ -67,17 +72,18 @@ mod windows {
         }
 
         match binary_type {
-            SCS_32BIT_BINARY | SCS_64BIT_BINARY | SCS_DOS_BINARY | SCS_OS216_BINARY | SCS_PIF_BINARY | SCS_POSIX_BINARY | SCS_WOW_BINARY => true,
-            _ => false
+            SCS_32BIT_BINARY | SCS_64BIT_BINARY | SCS_DOS_BINARY | SCS_OS216_BINARY
+            | SCS_PIF_BINARY | SCS_POSIX_BINARY | SCS_WOW_BINARY => true,
+            _ => false,
         }
     }
 }
 
 #[cfg(unix)]
 mod unix {
-    use std::os::unix::fs::PermissionsExt;
-    use std::fs;
     use std::ffi;
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
 
     pub fn is_executable(file: &fs::DirEntry) -> bool {
         // Don't use `file.metadata()` directly since it doesn't follow symlinks.

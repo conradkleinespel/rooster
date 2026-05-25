@@ -37,3 +37,8 @@ jobs:
         run: |
           which cargo-tarpaulin || cargo install cargo-tarpaulin
           cargo tarpaulin
+
+      - name: Check licenses
+        run: |
+          which cargo-deny || cargo install cargo-deny
+          cargo deny check licenses

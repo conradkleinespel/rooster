@@ -18,7 +18,7 @@ fn test_command_add() {
     let result = main_with_args(
         &["rooster", "add", "-s", "Youtube", "yt@example.com"],
         &mut inout,
-        &rooster_file
+        &rooster_file,
     );
     assert_eq!(0, result);
 

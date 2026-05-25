@@ -1,8 +1,8 @@
 use crate::clip;
 
+use crate::io::CliInputOutput;
 use crate::list;
 use crate::password;
-use crate::io::CliInputOutput;
 
 pub fn callback_exec(
     matches: &clap::ArgMatches,

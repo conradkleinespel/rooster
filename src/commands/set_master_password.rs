@@ -1,6 +1,6 @@
-use crate::password;
 use crate::io::CliInputOutput;
 use crate::io::OutputType;
+use crate::password;
 use std::ops::Deref;
 
 pub fn callback_exec(

@@ -26,12 +26,28 @@ jobs:
       - name: Run tests
         run: cargo test --verbose
 
-      - name: Check coverage
-        run: |
-          which cargo-tarpaulin || cargo install cargo-tarpaulin
-          cargo tarpaulin
+  deny-licenses:
+    name: License Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            __PROJECT_PREFIX__target/
+          key: ubuntu-latest-__PROJECT_NAME__-cargo-${{ hashFiles('__PROJECT_PREFIX__**/Cargo.lock') }}
+          restore-keys: |
+            ubuntu-latest-__PROJECT_NAME__-cargo-
+
+      - name: Install cargo-deny
+        run: which cargo-deny || cargo install cargo-deny
 
       - name: Check licenses
-        run: |
-          which cargo-deny || cargo install cargo-deny
-          cargo deny check licenses
+        run: cargo deny check licenses

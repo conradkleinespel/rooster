@@ -39,7 +39,7 @@ fn test_command_export_json() {
         .unwrap()
         .as_array()
         .unwrap()
-        .get(0)
+        .first()
         .unwrap()
         .as_object()
         .unwrap();

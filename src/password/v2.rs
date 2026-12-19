@@ -582,7 +582,7 @@ mod test {
 
         let blob = b"my bicycle is beautiful";
         let signature = digest(&key, blob).unwrap();
-        assert_eq!(true, verify_signature(&signature, blob, &key));
+        assert!(verify_signature(&signature, blob, &key));
     }
 
     #[test]

@@ -27,10 +27,10 @@ hmac = "0.12"
 sha2 = "0.10"
 clap = "4.6"
 csv = "1.4"
-rtoolbox = { path = "../rtoolbox", version = "0.0", features = ["serde"] }
+rtoolbox = { version = "0.0", features = ["serde"] }
 ansi_term = "0.12"
-rpassword = { path = "../rpassword", version = "8.0" }
-rprompt = { path = "../rprompt", version = "2.3" }
+rpassword = { version = "8.0" }
+rprompt = { version = "2.3" }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_Foundation", "Win32_System_WindowsProgramming"] }

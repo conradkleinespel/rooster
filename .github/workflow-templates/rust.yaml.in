@@ -2,8 +2,12 @@
 name: Rust
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
       - name: Checkout code
@@ -18,7 +22,9 @@ jobs:
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             __PROJECT_PREFIX__target/
-          key: ${{ runner.os }}-__PROJECT_NAME__-cargo-${{ hashFiles('__PROJECT_PREFIX__**/Cargo.lock') }}
+          key: ${{ matrix.os }}-__PROJECT_NAME__-cargo-${{ hashFiles('__PROJECT_PREFIX__**/Cargo.lock') }}
+          restore-keys: |
+            ${{ matrix.os }}-__PROJECT_NAME__-cargo-
 
       - name: Build
         run: cargo build --verbose

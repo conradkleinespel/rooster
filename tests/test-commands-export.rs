@@ -6,12 +6,14 @@ use serde_json::Value;
 #[test]
 fn test_command_export_json() {
     let rooster_file = tempfile();
+    let env = MockEnv::new();
     assert_eq!(
         0,
         main_with_args(
             &["rooster", "init", "--force-for-tests"],
-            &mut CursorInputOutput::new("", "\nxxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "\nxxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
@@ -19,15 +21,16 @@ fn test_command_export_json() {
         0,
         main_with_args(
             &["rooster", "add", "-s", "Youtube", "yt@example.com"],
-            &mut CursorInputOutput::new("", "xxxx\nabcd\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\nabcd\n"),
+            &rooster_file,
+            &env
         )
     );
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         0,
-        main_with_args(&["rooster", "export", "json"], &mut io, &rooster_file)
+        main_with_args(&["rooster", "export", "json"], &mut io, &rooster_file, &env)
     );
     let output_as_vecu8 = io.stdout_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());
@@ -60,12 +63,14 @@ fn test_command_export_json() {
 #[test]
 fn test_command_export_csv() {
     let rooster_file = tempfile();
+    let env = MockEnv::new();
     assert_eq!(
         0,
         main_with_args(
             &["rooster", "init", "--force-for-tests"],
-            &mut CursorInputOutput::new("", "\nxxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "\nxxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
@@ -73,15 +78,16 @@ fn test_command_export_csv() {
         0,
         main_with_args(
             &["rooster", "add", "-s", "Youtube", "yt@example.com"],
-            &mut CursorInputOutput::new("", "xxxx\nabcd\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\nabcd\n"),
+            &rooster_file,
+            &env
         )
     );
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         0,
-        main_with_args(&["rooster", "export", "csv"], &mut io, &rooster_file)
+        main_with_args(&["rooster", "export", "csv"], &mut io, &rooster_file, &env)
     );
     let output_as_vecu8 = io.stdout_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());
@@ -91,12 +97,14 @@ fn test_command_export_csv() {
 #[test]
 fn test_command_export_1password() {
     let rooster_file = tempfile();
+    let env = MockEnv::new();
     assert_eq!(
         0,
         main_with_args(
             &["rooster", "init", "--force-for-tests"],
-            &mut CursorInputOutput::new("", "\nxxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "\nxxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
@@ -104,15 +112,21 @@ fn test_command_export_1password() {
         0,
         main_with_args(
             &["rooster", "add", "-s", "Youtube", "yt@example.com"],
-            &mut CursorInputOutput::new("", "xxxx\nabcd\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\nabcd\n"),
+            &rooster_file,
+            &env
         )
     );
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         0,
-        main_with_args(&["rooster", "export", "1password"], &mut io, &rooster_file)
+        main_with_args(
+            &["rooster", "export", "1password"],
+            &mut io,
+            &rooster_file,
+            &env
+        )
     );
     let output_as_vecu8 = io.stdout_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());

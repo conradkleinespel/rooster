@@ -5,12 +5,14 @@ use crate::helpers::prelude::*;
 #[test]
 fn test_command_change() {
     let rooster_file = tempfile();
+    let env = MockEnv::new();
     assert_eq!(
         0,
         main_with_args(
             &["rooster", "init", "--force-for-tests"],
-            &mut CursorInputOutput::new("", "\nxxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "\nxxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
@@ -18,8 +20,9 @@ fn test_command_change() {
         0,
         main_with_args(
             &["rooster", "generate", "-s", "Youtube", "yt@example.com"],
-            &mut CursorInputOutput::new("", "xxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
@@ -27,15 +30,21 @@ fn test_command_change() {
         0,
         main_with_args(
             &["rooster", "change", "-s", "youtube"],
-            &mut CursorInputOutput::new("", "xxxx\nabcd\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\nabcd\n"),
+            &rooster_file,
+            &env
         )
     );
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         0,
-        main_with_args(&["rooster", "get", "-s", "youtube"], &mut io, &rooster_file)
+        main_with_args(
+            &["rooster", "get", "-s", "youtube"],
+            &mut io,
+            &rooster_file,
+            &env
+        )
     );
     let output_as_vecu8 = io.stdout_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());
@@ -47,8 +56,9 @@ fn test_command_change() {
         1,
         main_with_args(
             &["rooster", "change", "-s", "youtube"],
-            &mut CursorInputOutput::new("", "xxxx\n\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\n\n"),
+            &rooster_file,
+            &env
         )
     );
 }

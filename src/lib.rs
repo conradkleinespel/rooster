@@ -2,10 +2,10 @@
 
 use crate::password::v2::PasswordStore;
 use clap::{Arg, ArgAction, Command};
-use io::CliInputOutput;
-pub use io::CursorInputOutput;
-use io::OutputType;
+pub use io::CliInputOutput;
+pub use io::OutputType;
 pub use io::RegularInputOutput;
+use rtoolbox::env::Env;
 use rtoolbox::safe_string::SafeString;
 use rtoolbox::safe_vec::SafeVec;
 use std::env;
@@ -25,8 +25,6 @@ mod list;
 mod password;
 #[cfg(unix)]
 mod quale;
-#[cfg(unix)]
-mod shell_escape;
 
 #[cfg(windows)]
 fn example_environment_variable_configuration() -> &'static str {
@@ -240,6 +238,7 @@ pub fn main_with_args(
     args: &[&str],
     io: &mut impl CliInputOutput,
     rooster_file_path: &PathBuf,
+    env: &dyn Env,
 ) -> i32 {
     let matches = Command::new("rooster")
         .help_expected(true)
@@ -552,24 +551,28 @@ pub fn main_with_args(
         Ok(store) => store,
     };
 
-    let callback = match subcommand {
-        "get" => commands::get::callback_exec,
-        "add" => commands::add::callback_exec,
-        "delete" => commands::delete::callback_exec,
-        "generate" => commands::generate::callback_exec,
-        "regenerate" => commands::regenerate::callback_exec,
-        "list" => commands::list::callback_exec,
-        "import" => commands::import::callback_exec,
-        "export" => commands::export::callback_exec,
-        "set-master-password" => commands::set_master_password::callback_exec,
-        "set-scrypt-params" => commands::set_scrypt_params::callback_exec,
-        "rename" => commands::rename::callback_exec,
-        "transfer" => commands::transfer::callback_exec,
-        "change" => commands::change::callback_exec,
+    let callback_result = match subcommand {
+        "get" => commands::get::callback_exec(command_matches, &mut store, io, env),
+        "add" => commands::add::callback_exec(command_matches, &mut store, io, env),
+        "delete" => commands::delete::callback_exec(command_matches, &mut store, io),
+        "generate" => commands::generate::callback_exec(command_matches, &mut store, io, env),
+        "regenerate" => commands::regenerate::callback_exec(command_matches, &mut store, io, env),
+        "list" => commands::list::callback_exec(command_matches, &mut store, io),
+        "import" => commands::import::callback_exec(command_matches, &mut store, io),
+        "export" => commands::export::callback_exec(command_matches, &mut store, io),
+        "set-master-password" => {
+            commands::set_master_password::callback_exec(command_matches, &mut store, io)
+        }
+        "set-scrypt-params" => {
+            commands::set_scrypt_params::callback_exec(command_matches, &mut store, io)
+        }
+        "rename" => commands::rename::callback_exec(command_matches, &mut store, io),
+        "transfer" => commands::transfer::callback_exec(command_matches, &mut store, io),
+        "change" => commands::change::callback_exec(command_matches, &mut store, io, env),
         _ => unreachable!("Validation should have been done by `clap` before"),
     };
 
-    if let Err(code) = callback(command_matches, &mut store, io) {
+    if let Err(code) = callback_result {
         return code;
     }
 

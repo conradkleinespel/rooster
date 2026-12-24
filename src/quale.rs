@@ -10,15 +10,16 @@
 // https://crates.io/crates/quale
 // It has been modified here to support Windows.
 
-use std::{env, ffi, fs, path};
+use rtoolbox::env::Env;
+use std::{ffi, fs, path};
 
-pub fn which<S: AsRef<ffi::OsStr>>(name: S) -> Option<path::PathBuf> {
+pub fn which<S: AsRef<ffi::OsStr>>(name: S, env: &dyn Env) -> Option<path::PathBuf> {
     let name: &ffi::OsStr = name.as_ref();
 
-    let var = env::var_os("PATH")?;
+    let var = env.var_os("PATH")?;
 
     // Separate PATH value into paths
-    let paths_iter = env::split_paths(&var);
+    let paths_iter = std::env::split_paths(&var);
 
     // Attempt to read each path as a directory
     let dirs_iter = paths_iter.filter_map(|path| fs::read_dir(path).ok());
@@ -111,31 +112,49 @@ use windows::is_executable;
 #[cfg(test)]
 mod tests {
     use super::which;
-    use std::path;
+    use rtoolbox::env::{MockEnv, RealEnv};
 
     #[cfg(unix)]
     #[test]
     fn test_sh() {
-        let mut expected = path::PathBuf::from("/usr/bin/env");
-        // On Nixos, /usr/bin/env is a symlink to a coreutils derivation
-        if expected.is_symlink() {
-            expected = expected.read_link().unwrap();
-        }
-        let actual = which("env");
-        assert_eq!(Some(expected), actual);
+        assert!(which("env", &RealEnv).unwrap().ends_with("env"))
     }
 
     #[cfg(windows)]
     #[test]
     fn test_sh() {
         let expected = path::PathBuf::from("C:\\Windows\\system32\\where.exe");
-        let actual = which("where.exe");
+        let actual = which("where.exe", &RealEnv);
         assert_eq!(Some(expected), actual);
     }
 
     #[test]
     fn test_none() {
-        let actual = which("foofoofoobar");
+        let actual = which("foofoofoobar", &RealEnv);
+        assert_eq!(None, actual);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_which_uses_path_from_env() {
+        use std::fs;
+        use std::os::unix::fs::PermissionsExt;
+
+        let directory = tempfile::tempdir().unwrap();
+        let executable = directory.path().join("rooster-fake-tool");
+        fs::write(&executable, "#!/bin/sh\n").unwrap();
+        let mut permissions = fs::metadata(&executable).unwrap().permissions();
+        permissions.set_mode(0o755);
+        fs::set_permissions(&executable, permissions).unwrap();
+
+        let env = MockEnv::new().with_var("PATH", directory.path().to_str().unwrap());
+
+        assert_eq!(which("rooster-fake-tool", &env), Some(executable));
+    }
+
+    #[test]
+    fn test_which_returns_none_without_path() {
+        let actual = which("rooster-fake-tool", &MockEnv::new());
         assert_eq!(None, actual);
     }
 }

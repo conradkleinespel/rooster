@@ -5,11 +5,13 @@ use crate::io::CliInputOutput;
 use crate::io::OutputType;
 use crate::list;
 use crate::password;
+use rtoolbox::env::Env;
 
 pub fn callback_exec(
     matches: &clap::ArgMatches,
     store: &mut password::v2::PasswordStore,
     io: &mut impl CliInputOutput,
+    env: &dyn Env,
 ) -> Result<(), i32> {
     let query = matches.get_one::<String>("app").unwrap();
 
@@ -56,7 +58,7 @@ pub fn callback_exec(
     match change_result {
         Ok(password) => {
             let show = matches.get_flag("show");
-            clip::confirm_password_retrieved(show, &password, io);
+            clip::confirm_password_retrieved(show, &password, io, env);
             Ok(())
         }
         Err(err) => {

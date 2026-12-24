@@ -7,12 +7,14 @@ use std::io::Write;
 #[test]
 fn test_command_import_json() {
     let rooster_file = tempfile();
+    let env = MockEnv::new();
     assert_eq!(
         0,
         main_with_args(
             &["rooster", "init", "--force-for-tests"],
-            &mut CursorInputOutput::new("", "\nxxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "\nxxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
@@ -30,15 +32,21 @@ fn test_command_import_json() {
                 "json",
                 import_file_json.as_path().to_str().unwrap()
             ],
-            &mut CursorInputOutput::new("", "xxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         0,
-        main_with_args(&["rooster", "get", "-s", "youtube"], &mut io, &rooster_file)
+        main_with_args(
+            &["rooster", "get", "-s", "youtube"],
+            &mut io,
+            &rooster_file,
+            &env
+        )
     );
     let output_as_vecu8 = io.stdout_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());
@@ -61,15 +69,21 @@ fn test_command_import_json() {
                 "csv",
                 import_file_csv.as_path().to_str().unwrap()
             ],
-            &mut CursorInputOutput::new("", "xxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         0,
-        main_with_args(&["rooster", "get", "-s", "youtube"], &mut io, &rooster_file)
+        main_with_args(
+            &["rooster", "get", "-s", "youtube"],
+            &mut io,
+            &rooster_file,
+            &env
+        )
     );
     let output_as_vecu8 = io.stdout_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());
@@ -92,15 +106,21 @@ fn test_command_import_json() {
                 "1password",
                 import_file_1password.as_path().to_str().unwrap()
             ],
-            &mut CursorInputOutput::new("", "xxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         0,
-        main_with_args(&["rooster", "get", "-s", "youtube"], &mut io, &rooster_file)
+        main_with_args(
+            &["rooster", "get", "-s", "youtube"],
+            &mut io,
+            &rooster_file,
+            &env
+        )
     );
     let output_as_vecu8 = io.stdout_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());
@@ -112,12 +132,14 @@ fn test_command_import_json() {
 #[test]
 fn test_command_import_csv() {
     let rooster_file = tempfile();
+    let env = MockEnv::new();
     assert_eq!(
         0,
         main_with_args(
             &["rooster", "init", "--force-for-tests"],
-            &mut CursorInputOutput::new("", "\nxxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "\nxxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
@@ -136,15 +158,21 @@ fn test_command_import_csv() {
                 "csv",
                 import_file_csv.as_path().to_str().unwrap()
             ],
-            &mut CursorInputOutput::new("", "xxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         0,
-        main_with_args(&["rooster", "get", "-s", "youtube"], &mut io, &rooster_file)
+        main_with_args(
+            &["rooster", "get", "-s", "youtube"],
+            &mut io,
+            &rooster_file,
+            &env
+        )
     );
     let output_as_vecu8 = io.stdout_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());
@@ -156,12 +184,14 @@ fn test_command_import_csv() {
 #[test]
 fn test_command_import_1password() {
     let rooster_file = tempfile();
+    let env = MockEnv::new();
     assert_eq!(
         0,
         main_with_args(
             &["rooster", "init", "--force-for-tests"],
-            &mut CursorInputOutput::new("", "\nxxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "\nxxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
@@ -180,15 +210,21 @@ fn test_command_import_1password() {
                 "1password",
                 import_file_1password.as_path().to_str().unwrap()
             ],
-            &mut CursorInputOutput::new("", "xxxx\n"),
-            &rooster_file
+            &mut TestInputOutput::new("", "xxxx\n"),
+            &rooster_file,
+            &env
         )
     );
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         0,
-        main_with_args(&["rooster", "get", "-s", "youtube"], &mut io, &rooster_file)
+        main_with_args(
+            &["rooster", "get", "-s", "youtube"],
+            &mut io,
+            &rooster_file,
+            &env
+        )
     );
     let output_as_vecu8 = io.stdout_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());

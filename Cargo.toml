@@ -1,10 +1,9 @@
 [package]
 name = "rooster"
-version = "2.14.1"
+version = "2.15.0"
 authors = ["Conrad Kleinespel <conradk@conradk.com>"]
 license = "Apache-2.0"
 repository = "https://github.com/conradkleinespel/rooster"
-homepage = "https://github.com/conradkleinespel/rooster"
 keywords = ["password", "security"]
 description = "A simple password manager"
 readme = "README.md"
@@ -20,7 +19,6 @@ serde_json = "1.0"
 rand = { version = "0.10", features = ["thread_rng"] }
 libc = "0.2"
 byteorder = "1.5"
-clipboard = "0.5"
 dirs = "6.0"
 aes = "0.8"
 cbc = {  version = "0.1", features = ["std"] }
@@ -29,11 +27,13 @@ hmac = "0.12"
 sha2 = "0.10"
 clap = "4.6"
 csv = "1.4"
-tempfile = "3.27"
-rtoolbox = { features = ["serde"], version = "0.0" }
+rtoolbox = { path = "../rtoolbox", version = "0.0", features = ["serde"] }
 ansi_term = "0.12"
-rpassword = "7.4"
-rprompt = "2.2"
+rpassword = { path = "../rpassword", version = "8.0" }
+rprompt = { path = "../rprompt", version = "2.3" }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_Foundation", "Win32_System_WindowsProgramming"] }
+
+[dev-dependencies]
+tempfile = "3.27"

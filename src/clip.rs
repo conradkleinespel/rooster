@@ -1,105 +1,81 @@
 use crate::io::{CliInputOutput, OutputType};
 use crate::password;
+use rtoolbox::env::Env;
 use rtoolbox::safe_string::SafeString;
 
+use std::ffi::OsStr;
+use std::io::Write;
 use std::ops::Deref;
+use std::process::{Command, Stdio};
 
-// On Windows and Mac, we'll use the native solutions provided by the OS libraries
-#[cfg(any(windows, target_os = "macos"))]
-pub fn copy_to_clipboard(s: &SafeString) -> Result<(), ()> {
-    use clipboard::ClipboardContext;
-    use clipboard::ClipboardProvider;
+#[cfg(all(unix, not(target_os = "macos")))]
+use crate::quale::which;
 
-    let mut context: ClipboardContext = ClipboardProvider::new().map_err(|_| ())?;
-    context.set_contents(s.deref().to_owned()).map_err(|_| ())?;
-    Ok(())
+fn copy_with_command(program: impl AsRef<OsStr>, args: &[&str], secret: &str) -> Result<(), ()> {
+    let mut child = Command::new(program)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|_| ())?;
+
+    let write_result = child
+        .stdin
+        .take()
+        .ok_or(())
+        .and_then(|mut stdin| stdin.write_all(secret.as_bytes()).map_err(|_| ()));
+    if write_result.is_err() {
+        // Reap the child even when writing to its stdin fails.
+        let _ = child.wait();
+        return Err(());
+    }
+
+    if child.wait().map_err(|_| ())?.success() {
+        Ok(())
+    } else {
+        Err(())
+    }
+}
+
+#[cfg(target_os = "macos")]
+pub fn copy_to_clipboard(s: &SafeString, _env: &dyn Env) -> Result<(), ()> {
+    copy_with_command("pbcopy", &[], s.deref().as_str())
+}
+
+#[cfg(windows)]
+pub fn copy_to_clipboard(s: &SafeString, _env: &dyn Env) -> Result<(), ()> {
+    copy_with_command("clip.exe", &[], s.deref().as_str())
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn wayland_clipboards(secret: &str, env: &dyn Env) -> Result<(), ()> {
+    match which("wl-copy", env) {
+        Some(wl_copy) => copy_with_command(wl_copy, &[], secret),
+        None => Err(()),
+    }
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn x11_clipboards(secret: &str, env: &dyn Env) -> Result<(), ()> {
+    match which("xsel", env) {
+        Some(xsel) => copy_with_command(xsel, &["-ib"], secret),
+        None => match which("xclip", env) {
+            Some(xclip) => copy_with_command(xclip, &["-selection", "clipboard"], secret),
+            None => Err(()),
+        },
+    }
 }
 
 // On UNIX, the most stable way to copy to the clipboard is using one of the existing
-// tools: xsel and xclip.
+// tools: wl-copy, xsel and xclip.
 #[cfg(all(unix, not(target_os = "macos")))]
-pub fn copy_to_clipboard(s: &SafeString) -> Result<(), ()> {
-    use crate::quale::which;
-    use crate::shell_escape;
-    use std::env;
-    use std::process::Command;
-
-    let password = SafeString::from_string(shell_escape::escape(s.deref().into()).into());
-
-    fn wayland_clipboards(password: &SafeString) -> Result<(), ()> {
-        match which("wl-copy") {
-            Some(wl_copy) => {
-                let shell = format!(
-                    "printf '%s' {} | {} 2> /dev/null",
-                    password.deref(),
-                    wl_copy.to_string_lossy()
-                );
-                if Command::new("sh")
-                    .args(["-c", shell.as_str()])
-                    .status()
-                    .map_err(|_| ())?
-                    .success()
-                {
-                    Ok(())
-                } else {
-                    Err(())
-                }
-            }
-            None => Err(()),
-        }
-    }
-
-    fn x11_clipboards(password: &SafeString) -> Result<(), ()> {
-        match which("xsel") {
-            Some(xsel) => {
-                let shell = format!(
-                    "printf '%s' {} | {} -ib 2> /dev/null",
-                    password.deref(),
-                    xsel.to_string_lossy()
-                );
-                if Command::new("sh")
-                    .args(["-c", shell.as_str()])
-                    .status()
-                    .map_err(|_| ())?
-                    .success()
-                {
-                    Ok(())
-                } else {
-                    Err(())
-                }
-            }
-            None => match which("xclip") {
-                Some(xclip) => {
-                    let shell = format!(
-                        "printf '%s' {} | {} -selection clipboard 2> /dev/null",
-                        password.deref(),
-                        xclip.to_string_lossy()
-                    );
-                    if Command::new("sh")
-                        .args(["-c", shell.as_str()])
-                        .status()
-                        .map_err(|_| ())?
-                        .success()
-                    {
-                        Ok(())
-                    } else {
-                        Err(())
-                    }
-                }
-                None => Err(()),
-            },
-        }
-    }
-
-    match env::var_os("XDG_SESSION_TYPE") {
+pub fn copy_to_clipboard(s: &SafeString, env: &dyn Env) -> Result<(), ()> {
+    let secret = s.deref().as_str();
+    match env.var_os("XDG_SESSION_TYPE") {
         Some(s) if s == "wayland" => {
-            let s = wayland_clipboards(&password);
-            match s {
-                Ok(_) => Ok(()),
-                Err(_) => x11_clipboards(&password),
-            }
+            wayland_clipboards(secret, env).or_else(|_| x11_clipboards(secret, env))
         }
-        _ => x11_clipboards(&password),
+        _ => x11_clipboards(secret, env),
     }
 }
 
@@ -117,6 +93,7 @@ pub fn confirm_password_retrieved(
     show: bool,
     password: &password::v2::Password,
     io: &mut impl CliInputOutput,
+    env: &dyn Env,
 ) {
     if show {
         io.success(
@@ -132,7 +109,7 @@ pub fn confirm_password_retrieved(
             OutputType::Standard,
         );
     } else {
-        if copy_to_clipboard(&password.password).is_err() {
+        if copy_to_clipboard(&password.password, env).is_err() {
             io.success(
                 format!(
                     "Hmm, I tried to copy your new password to your clipboard, but \

@@ -3,6 +3,7 @@ use crate::generate::{PasswordSpec, check_password_len};
 use crate::io::CliInputOutput;
 use crate::io::OutputType;
 use crate::password;
+use rtoolbox::env::Env;
 
 use std::ops::Deref;
 
@@ -10,6 +11,7 @@ pub fn callback_exec(
     matches: &clap::ArgMatches,
     store: &mut password::v2::PasswordStore,
     io: &mut impl CliInputOutput,
+    env: &dyn Env,
 ) -> Result<(), i32> {
     let app_name = matches.get_one::<String>("app").unwrap();
     let username = matches.get_one::<String>("username").unwrap();
@@ -58,7 +60,7 @@ pub fn callback_exec(
                 return Ok(());
             }
 
-            if copy_to_clipboard(&password_as_string_clipboard).is_err() {
+            if copy_to_clipboard(&password_as_string_clipboard, env).is_err() {
                 io.success(
                     format!(
                         "Hmm, I tried to copy your new password to your clipboard, but \

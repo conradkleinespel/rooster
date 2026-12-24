@@ -33,7 +33,7 @@ On **Fedora** and **CentOS**:
 
 ```shell
 dnf update -y
-dnf install -y curl gcc unzip pkgconfig libX11-devel libXmu-devel python3
+dnf install -y curl gcc unzip xsel xclip
 curl https://sh.rustup.rs -sSf | sh -s -- -y
 source $HOME/.cargo/env
 cargo install --all-features --root /usr rooster
@@ -43,7 +43,7 @@ On **Debian**:
 
 ```shell
 apt-get update -y
-apt-get install -y curl gcc unzip pkg-config libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libx11-dev libxmu-dev python3 libssl-dev xsel
+apt-get install -y curl gcc unzip libssl-dev xsel xclip
 curl https://sh.rustup.rs -sSf | sh -s -- -y
 source $HOME/.cargo/env
 cargo install --all-features --root /usr rooster
@@ -53,7 +53,7 @@ On **Ubuntu 16.04/18.04**:
 
 ```shell
 apt update -y
-apt install -y curl unzip pkg-config libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libx11-dev libxmu-dev python3 libssl-dev xsel
+apt install -y curl unzip libssl-dev xsel xclip
 curl https://sh.rustup.rs -sSf | sh -s -- -y
 source $HOME/.cargo/env
 cargo install --all-features --root /usr rooster

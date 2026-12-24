@@ -11,14 +11,9 @@ pkgs.rustPlatform.buildRustPackage {
 
   doCheck = false;
 
-  nativeBuildInputs = [
-    pkgs.pkg-config
-    pkgs.python3
-  ];
   buildInputs = [
-    pkgs.xorg.libX11
-    pkgs.xorg.libXmu
     pkgs.xsel
+    pkgs.xclip
     pkgs.wl-clipboard
   ];
 

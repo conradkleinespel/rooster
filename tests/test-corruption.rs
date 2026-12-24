@@ -7,6 +7,7 @@ use std::io::Write;
 #[test]
 fn test_corruption() {
     let rooster_file = tempfile();
+    let env = MockEnv::new();
 
     // Creates a corrupted file
     //
@@ -33,10 +34,10 @@ fn test_corruption() {
         ])
         .unwrap();
 
-    let mut io = CursorInputOutput::new("", "xxxx\n");
+    let mut io = TestInputOutput::new("", "xxxx\n");
     assert_eq!(
         1,
-        main_with_args(&["rooster", "list"], &mut io, &rooster_file)
+        main_with_args(&["rooster", "list"], &mut io, &rooster_file, &env)
     );
     let output_as_vecu8 = io.stderr_cursor.into_inner();
     let output_as_string = String::from_utf8_lossy(output_as_vecu8.as_slice());

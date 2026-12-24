@@ -1,13 +1,16 @@
 use ansi_term::Color::{Green, Red, Yellow};
 use ansi_term::Style as AnsiTermStyle;
 use rpassword::{
-    prompt_password, prompt_password_from_bufread, read_password, read_password_from_bufread,
+    ConfigBuilder as RPasswordConfigBuilder, prompt_password_with_config, read_password_with_config,
 };
-use rprompt::{prompt_reply, prompt_reply_from_bufread, read_reply, read_reply_from_bufread};
+use rprompt::{
+    ConfigBuilder as RPromptConfigBuilder, prompt_reply, prompt_reply_with_config, read_reply,
+    read_reply_with_config,
+};
 use rtoolbox::atty;
 use rtoolbox::safe_string::SafeString;
 use std::io::Result as IoResult;
-use std::io::{Cursor, StderrLock, StdinLock, StdoutLock, Write};
+use std::io::{StderrLock, StdinLock, StdoutLock, Write};
 
 pub enum OutputType {
     Standard,
@@ -34,28 +37,6 @@ impl<'a> RegularInputOutput<'a> {
             stdout_lock,
             stderr_lock,
             allow_non_tty,
-        }
-    }
-}
-
-/// Struct similar to `RegularInputOutput` but that reads and writes from a cursor, useful for tests
-#[derive(Default)]
-pub struct CursorInputOutput {
-    pub stdin_cursor: Cursor<Vec<u8>>,
-    pub ttyin_cursor: Cursor<Vec<u8>>,
-    pub stdout_cursor: Cursor<Vec<u8>>,
-    pub stderr_cursor: Cursor<Vec<u8>>,
-    pub ttyout_cursor: Cursor<Vec<u8>>,
-}
-
-impl CursorInputOutput {
-    pub fn new(stdin: &str, ttyin: &str) -> CursorInputOutput {
-        CursorInputOutput {
-            stdin_cursor: Cursor::new(stdin.as_bytes().to_owned()),
-            ttyin_cursor: Cursor::new(ttyin.as_bytes().to_owned()),
-            stdout_cursor: Cursor::new(Vec::new()),
-            stderr_cursor: Cursor::new(Vec::new()),
-            ttyout_cursor: Cursor::new(Vec::new()),
         }
     }
 }
@@ -111,7 +92,10 @@ impl<'a> CliInputOutput for RegularInputOutput<'a> {
                 panic!("Need a TTY to read a line");
             }
 
-            return read_reply_from_bufread(&mut self.stdin_lock);
+            let config = RPromptConfigBuilder::new()
+                .input_reader(&mut self.stdin_lock)
+                .build();
+            return read_reply_with_config(config);
         }
 
         read_reply()
@@ -123,7 +107,11 @@ impl<'a> CliInputOutput for RegularInputOutput<'a> {
                 panic!("Need a TTY to read a line");
             }
 
-            return prompt_reply_from_bufread(&mut self.stdin_lock, &mut self.stdout_lock, prompt);
+            let config = RPromptConfigBuilder::new()
+                .input_reader(&mut self.stdin_lock)
+                .output_writer(&mut self.stdout_lock)
+                .build();
+            return prompt_reply_with_config(prompt, config);
         }
 
         prompt_reply(prompt)
@@ -135,10 +123,16 @@ impl<'a> CliInputOutput for RegularInputOutput<'a> {
                 panic!("Need a TTY to read password");
             }
 
-            return read_password_from_bufread(&mut self.stdin_lock).map(SafeString::from_string);
+            let mut stdin = std::io::stdin();
+            let config = RPasswordConfigBuilder::new()
+                .input_reader(&mut stdin)
+                .output_discard()
+                .build();
+            return read_password_with_config(config).map(SafeString::from_string);
         }
 
-        Ok(SafeString::from_string(read_password()?))
+        let config = RPasswordConfigBuilder::new().build();
+        read_password_with_config(config).map(SafeString::from_string)
     }
 
     fn prompt_password(&mut self, prompt: impl ToString) -> IoResult<SafeString> {
@@ -147,15 +141,17 @@ impl<'a> CliInputOutput for RegularInputOutput<'a> {
                 panic!("Need a TTY to read password");
             }
 
-            return prompt_password_from_bufread(
-                &mut self.stdin_lock,
-                &mut self.stdout_lock,
-                prompt,
-            )
-            .map(SafeString::from_string);
+            let mut stdin = std::io::stdin();
+            let mut stdout = std::io::stdout();
+            let config = RPasswordConfigBuilder::new()
+                .input_reader(&mut stdin)
+                .output_writer(&mut stdout)
+                .build();
+            return prompt_password_with_config(prompt, config).map(SafeString::from_string);
         }
 
-        Ok(SafeString::from_string(prompt_password(prompt)?))
+        let config = RPasswordConfigBuilder::new().build();
+        prompt_password_with_config(prompt, config).map(SafeString::from_string)
     }
 
     fn nl(&mut self, output_type: OutputType) {
@@ -203,83 +199,6 @@ impl<'a> CliInputOutput for RegularInputOutput<'a> {
                     .unwrap();
                 self.stderr_lock.write_all("\n".as_bytes()).unwrap();
                 self.stderr_lock.flush().unwrap();
-            }
-        }
-    }
-}
-
-impl CliInputOutput for CursorInputOutput {
-    fn read_line(&mut self) -> IoResult<String> {
-        read_reply_from_bufread(&mut self.ttyin_cursor)
-    }
-
-    fn prompt_line(&mut self, prompt: impl ToString) -> IoResult<String> {
-        prompt_reply_from_bufread(&mut self.ttyin_cursor, &mut self.ttyout_cursor, prompt)
-    }
-
-    fn read_password(&mut self) -> IoResult<SafeString> {
-        Ok(SafeString::from_string(read_password_from_bufread(
-            &mut self.ttyin_cursor,
-        )?))
-    }
-
-    fn prompt_password(&mut self, prompt: impl ToString) -> IoResult<SafeString> {
-        Ok(SafeString::from_string(prompt_password_from_bufread(
-            &mut self.ttyin_cursor,
-            &mut self.ttyout_cursor,
-            prompt,
-        )?))
-    }
-
-    fn nl(&mut self, output_type: OutputType) {
-        match output_type {
-            OutputType::Standard => {
-                self.stdout_cursor.write_all("\n".as_bytes()).unwrap();
-                self.stdout_cursor.flush().unwrap();
-            }
-            OutputType::Error => {
-                self.stderr_cursor.write_all("\n".as_bytes()).unwrap();
-                self.stderr_cursor.flush().unwrap();
-            }
-        }
-    }
-
-    fn write(&mut self, s: impl ToString, output_type: OutputType) {
-        match output_type {
-            OutputType::Standard => {
-                self.stdout_cursor
-                    .write_all(s.to_string().as_bytes())
-                    .unwrap();
-                self.stdout_cursor.flush().unwrap();
-            }
-            OutputType::Error => {
-                self.stderr_cursor
-                    .write_all(s.to_string().as_bytes())
-                    .unwrap();
-                self.stderr_cursor.flush().unwrap();
-            }
-        }
-    }
-
-    fn writeln(&mut self, s: impl ToString, output_type: OutputType) {
-        match output_type {
-            OutputType::Standard => {
-                self.stdout_cursor
-                    .write_all(s.to_string().as_bytes())
-                    .unwrap();
-                self.stdout_cursor
-                    .write_all("\n".to_string().as_bytes())
-                    .unwrap();
-                self.stdout_cursor.flush().unwrap();
-            }
-            OutputType::Error => {
-                self.stderr_cursor
-                    .write_all(s.to_string().as_bytes())
-                    .unwrap();
-                self.stderr_cursor
-                    .write_all("\n".to_string().as_bytes())
-                    .unwrap();
-                self.stderr_cursor.flush().unwrap();
             }
         }
     }

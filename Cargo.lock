@@ -455,6 +455,8 @@ dependencies = [
 [[package]]
 name = "rpassword"
 version = "8.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "31faf93cc417e2ac862450bc241c6ec2453ad2e35cf3a6721e5fd5617ef6de8f"
 dependencies = [
  "libc",
  "rtoolbox",
@@ -464,6 +466,8 @@ dependencies = [
 [[package]]
 name = "rprompt"
 version = "2.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bcf02cf9475ef31981278f78e0275b5e81f2667fd6a5378800f4bf8c0f842f3f"
 dependencies = [
  "rtoolbox",
  "windows-sys 0.101.0",
@@ -472,6 +476,8 @@ dependencies = [
 [[package]]
 name = "rtoolbox"
 version = "0.0.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7166875aabc88ac462caab8975ae8ff94c01b918f155865ff1f86a654333a7b3"
 dependencies = [
  "libc",
  "serde",

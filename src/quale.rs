@@ -98,7 +98,10 @@ mod unix {
         };
         let is_executable_by_user =
             unsafe { libc::access(file_path.into_raw(), libc::X_OK) == libc::EXIT_SUCCESS };
-        static EXECUTABLE_FLAGS: u32 = libc::S_IEXEC | libc::S_IXGRP | libc::S_IXOTH;
+        // libc's S_I* constants are c_ushort on macOS and c_uint on Linux, so
+        // cast them to the u32 that PermissionsExt::mode() returns.
+        #[allow(clippy::unnecessary_cast)]
+        static EXECUTABLE_FLAGS: u32 = (libc::S_IEXEC | libc::S_IXGRP | libc::S_IXOTH) as u32;
         let has_executable_flag = file_metadata.permissions().mode() & EXECUTABLE_FLAGS != 0;
         is_executable_by_user && has_executable_flag && file_metadata.is_file()
     }

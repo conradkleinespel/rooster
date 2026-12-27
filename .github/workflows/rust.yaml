@@ -12,7 +12,7 @@ name: Rust
 
 jobs:
   test:
-    name: Test on ${{ matrix.os }}
+    name: Test rooster on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -42,7 +42,7 @@ jobs:
         run: cargo test --verbose
 
   deny-licenses:
-    name: License Check
+    name: License Check rooster
     runs-on: ubuntu-latest
 
     steps:

@@ -3,7 +3,7 @@ name: Rust
 
 jobs:
   test:
-    name: Test on ${{ matrix.os }}
+    name: Test __PROJECT_NAME__ on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -33,7 +33,7 @@ jobs:
         run: cargo test --verbose
 
   deny-licenses:
-    name: License Check
+    name: License Check __PROJECT_NAME__
     runs-on: ubuntu-latest
 
     steps:

@@ -1,7 +1,8 @@
 # Rooster
 
-Rooster is a simple password manager. It helps you save username/password combinations
-through a friendly command-line interface. Rooster runs on Windows, MacOS and Linux.
+Rooster is a simple password manager. It helps you save username/password
+combinations through a friendly command-line interface. Rooster runs on Windows,
+MacOS and Linux.
 
 ![Rooster logo and headline](rooster.png)
 
@@ -9,8 +10,10 @@ through a friendly command-line interface. Rooster runs on Windows, MacOS and Li
 
 Rooster has the following goals:
 
-- it is easy to maintain so that it **never becomes unmaintained**, it has existed since 2015;
-- it **works completely offline** by saving your password in a single local file;
+- it is easy to maintain so that it **never becomes unmaintained**, it has
+  existed since 2015;
+- it **works completely offline** by saving your password in a single local
+  file;
 - it stores **username/password combinations, nothing more, nothing less**;
 - it can **import/export** passwords from and to 1Password/JSON/CSV;
 - it can run on a **wide range of operating systems**.
@@ -25,9 +28,11 @@ Rooster protects your passwords with state-of-the-art cryptography algorithms:
 
 To install Rooster, run the following commands as `root`.
 
-On **Arch Linux**, install [Rooster from AUR](https://aur.archlinux.org/packages/rooster).
+On **Arch Linux**, install
+[Rooster from AUR](https://aur.archlinux.org/packages/rooster).
 
-On **Void Linux**, install [Rooster from XBPS](https://github.com/void-linux/void-packages/blob/master/srcpkgs/rooster/template).
+On **Void Linux**, install
+[Rooster from XBPS](https://github.com/void-linux/void-packages/blob/master/srcpkgs/rooster/template).
 
 On **Fedora** and **CentOS**:
 
@@ -67,15 +72,19 @@ curl https://sh.rustup.rs -sSf | sh -s -- -y
 cargo install --all-features rooster
 ```
 
-On **Windows**, [install Rust](https://www.rust-lang.org/tools/install) and then run:
+On **Windows**, [install Rust](https://www.rust-lang.org/tools/install) and then
+run:
+
 ```shell
 cargo install --all-features rooster
 ```
 
-If you use **Wayland** instead of X11, install [wl-clipboard](https://github.com/bugaevc/wl-clipboard) and make sure you have the following
-environment variable set: `XDG_SESSION_TYPE=wayland`.
+If you use **Wayland** instead of X11, install
+[wl-clipboard](https://github.com/bugaevc/wl-clipboard) and make sure you have
+the following environment variable set: `XDG_SESSION_TYPE=wayland`.
 
-For other distributions, the various Docker files can help you find which dependencies you need.
+For other distributions, the various Docker files can help you find which
+dependencies you need.
 
 ## Usage
 
